@@ -1,0 +1,6 @@
+@AIQA.API_HostAddress = http://localhost:5145
+
+GET {{AIQA.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

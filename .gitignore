@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+.env
+.env.*
+!.env.example
+Documents/
+Database/
+Reports/
+Logs/
+Temp/
+*.db
+*.sqlite

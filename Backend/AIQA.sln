@@ -1,0 +1,40 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AIQA.API", "AIQA.API\AIQA.API.csproj", "{DBF490C8-13D9-4DBF-9ED0-D9F5A8E2E691}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AIQA.Core", "AIQA.Core\AIQA.Core.csproj", "{E5AB5BEC-9BBA-4F30-8F4B-2565CD383CBB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AIQA.Application", "AIQA.Application\AIQA.Application.csproj", "{26493C23-BFF6-4474-9E21-9EC53C98FF27}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AIQA.Infrastructure", "AIQA.Infrastructure\AIQA.Infrastructure.csproj", "{2FE82280-3246-488F-A287-EDBF47BD076E}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{DBF490C8-13D9-4DBF-9ED0-D9F5A8E2E691}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DBF490C8-13D9-4DBF-9ED0-D9F5A8E2E691}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DBF490C8-13D9-4DBF-9ED0-D9F5A8E2E691}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DBF490C8-13D9-4DBF-9ED0-D9F5A8E2E691}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E5AB5BEC-9BBA-4F30-8F4B-2565CD383CBB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E5AB5BEC-9BBA-4F30-8F4B-2565CD383CBB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E5AB5BEC-9BBA-4F30-8F4B-2565CD383CBB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E5AB5BEC-9BBA-4F30-8F4B-2565CD383CBB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{26493C23-BFF6-4474-9E21-9EC53C98FF27}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{26493C23-BFF6-4474-9E21-9EC53C98FF27}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{26493C23-BFF6-4474-9E21-9EC53C98FF27}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{26493C23-BFF6-4474-9E21-9EC53C98FF27}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2FE82280-3246-488F-A287-EDBF47BD076E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2FE82280-3246-488F-A287-EDBF47BD076E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2FE82280-3246-488F-A287-EDBF47BD076E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2FE82280-3246-488F-A287-EDBF47BD076E}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
