@@ -11,7 +11,7 @@ namespace AIQA.API.Controllers;
 public class ExcelExportController : ControllerBase
 {
     private readonly string filePath =
-        @"D:\Development\AI-QA-Agent\Database\testcases.json";
+        Path.Combine(Environment.GetEnvironmentVariable("AIQA_DATA_DIR") ?? Path.Combine(Path.GetTempPath(), "aiqa"), "testcases.json");
 
     [HttpGet("test-cases")]
     public IActionResult ExportTestCases()
