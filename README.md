@@ -1,84 +1,121 @@
 # AI QA Testing Agent
 
-An AI-assisted QA workspace that converts software requirement documents into structured test cases using a locally running **Ollama Gemma 3:1B** model. The application provides a React dashboard, an ASP.NET Core 8 Web API, a test-case library, and Excel export.
+<p align="center">
+  <strong>AI-powered test case generation from software requirements</strong><br/>
+  Transform requirement documents into structured, reviewable QA test cases using a React dashboard, ASP.NET Core 8 API, and a locally hosted Gemma 3:1B model.
+</p>
 
-> **Project status:** Local-development implementation. The current backend uses Windows-specific local folders and connects to Ollama at `http://localhost:11434`. Public hosting is not production-ready without the configuration and storage changes described under [Deployment status and limitations](#deployment-status-and-limitations).
+<p align="center">
+  <img src="https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white" alt=".NET 8" />
+  <img src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/Ollama-Local%20AI-black?logo=ollama&logoColor=white" alt="Ollama" />
+  <img src="https://img.shields.io/badge/Model-Gemma%203%3A1B-4285F4" alt="Gemma 3:1B" />
+  <img src="https://img.shields.io/badge/Status-Development-orange" alt="Development status" />
+</p>
+
+---
+
+> **Project status — Local development**
+>
+> The current implementation is designed to run on a Windows development machine with Ollama. It is not production-ready for public hosting yet. Review [Deployment Status & Limitations](#-deployment-status--limitations) before exposing the application to the internet.
 
 ## Table of contents
 
-- [Overview](#overview)
-- [Current features](#current-features)
-- [How it works](#how-it-works)
-- [Technology stack](#technology-stack)
-- [Architecture and folder structure](#architecture-and-folder-structure)
-- [Prerequisites](#prerequisites)
-- [Run locally on Windows](#run-locally-on-windows)
-- [Configure the frontend API URL](#configure-the-frontend-api-url)
-- [API reference](#api-reference)
-- [Test-case data format](#test-case-data-format)
-- [Local storage and generated files](#local-storage-and-generated-files)
-- [AI generation behaviour](#ai-generation-behaviour)
-- [Troubleshooting](#troubleshooting)
-- [Security and privacy notes](#security-and-privacy-notes)
-- [Deployment status and limitations](#deployment-status-and-limitations)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
+- [Project overview](#-project-overview)
+- [Key features](#-key-features)
+- [Application workflow](#-application-workflow)
+- [Technology stack](#-technology-stack)
+- [System architecture](#-system-architecture)
+- [Prerequisites](#-prerequisites)
+- [Getting started](#-getting-started)
+- [Frontend configuration](#-frontend-configuration)
+- [API reference](#-api-reference)
+- [Test-case data structure](#-test-case-data-structure)
+- [AI generation approach](#-ai-generation-approach)
+- [Storage and file handling](#-storage-and-file-handling)
+- [Troubleshooting](#-troubleshooting)
+- [Security and privacy](#-security-and-privacy)
+- [Deployment status & limitations](#-deployment-status--limitations)
+- [Planned improvements](#-planned-improvements)
+- [Contributing](#-contributing)
+- [License](#-license)
 
-## Overview
+## 🎯 Project overview
 
-The goal of AI QA Testing Agent is to reduce repetitive manual work when preparing software test cases from requirement documents.
+**AI QA Testing Agent** is an AI-assisted quality assurance application designed to reduce repetitive effort in preparing software test cases from requirement documents.
 
-A user uploads a PDF, DOCX, or TXT requirements document. The backend extracts its readable text and sends the requirements to Gemma 3:1B through Ollama. The model is instructed to return structured JSON test cases. The API validates the JSON shape and stores the generated cases in a local JSON file. Users can then review, edit, delete, and export the saved test cases.
+Upload a supported requirement document—PDF, DOCX, or TXT—and the backend extracts its text and sends it to the locally running **Gemma 3:1B** model through **Ollama**. The model is prompted to generate structured test cases in JSON format. The application then makes those records available in a test-case library, where they can be reviewed, edited, deleted, and exported to Excel.
 
-This project is intended as a learning and development project for exploring local LLM integration with a React and .NET application.
+### What problem does it address?
 
-## Current features
+Preparing test cases manually from requirement documents can be repetitive and time-consuming. This project explores how a locally hosted language model can assist QA engineers with an initial draft of test scenarios and test cases.
 
-- **Dashboard:** Displays the saved test-case count, backend connection state, and configured local model name.
-- **Document upload:** Accepts PDF, DOCX, and TXT files up to 10 MB.
-- **Text extraction:** Extracts text from PDF files with PdfPig, DOCX files with Open XML SDK, and TXT files with .NET file APIs.
-- **AI test-case generation:** Sends extracted requirement text to the local Ollama `gemma3:1b` model.
-- **Structured response:** Requests JSON-array output with fields for ID, title, description, preconditions, steps, expected result, test type, and priority.
-- **Test Case Library:** Lists saved cases and supports create, edit, and delete API operations.
-- **Excel export:** Downloads saved test cases as `AI_Generated_TestCases.xlsx`.
-- **Health endpoint:** Provides a simple API health response.
-- **Swagger:** API documentation is enabled in the ASP.NET Core Development environment.
+**Important:** AI-generated test cases are suggestions, not approved QA evidence. A tester must verify every case against the original requirements.
 
-AI-generated output must be reviewed by a tester before it is treated as an approved test artifact. A small local model can misunderstand ambiguous requirements or produce incomplete or irrelevant cases.
+## ✨ Key features
 
-## How it works
-
-1. The user selects a PDF, DOCX, or TXT requirements document in the React application.
-2. React sends the document to `POST /api/Document/upload`.
-3. The API validates the extension and 10 MB size limit, then saves the file using a generated GUID filename.
-4. When generation is requested, the API extracts the document text.
-5. The API sends the requirement text and a structured-output prompt to Ollama at `http://localhost:11434/api/generate`, using model `gemma3:1b`.
-6. The API parses the model response, checks that it is a JSON array and that each item contains key fields, then appends the cases to the JSON test-case file.
-7. React refreshes the Test Case Library.
-8. The user can edit or delete cases and export the saved list to Excel.
-
-## Technology stack
-
-| Area | Technology |
+| Feature | Description |
 |---|---|
-| Frontend | React 19, JavaScript, Vite 8 |
-| Backend | ASP.NET Core Web API, .NET 8, C# |
-| AI runtime | Ollama |
-| Local language model | Gemma 3:1B (`gemma3:1b`) |
-| PDF text extraction | PdfPig |
-| DOCX text extraction | DocumentFormat.OpenXml |
-| Excel generation | ClosedXML |
-| Data storage | Local JSON file system |
-| API documentation | Swagger / Swashbuckle |
-| Container build definition | Dockerfile using .NET 8 SDK/runtime images |
+| **QA Dashboard** | Displays saved test-case count, backend connection status, and configured model information. |
+| **Requirement Upload** | Accepts PDF, DOCX, and TXT documents up to 10 MB. |
+| **Document Text Extraction** | Extracts readable text from supported document formats. |
+| **AI Test-Case Generation** | Uses the local Ollama Gemma 3:1B model to draft structured test cases. |
+| **Test Case Library** | Displays saved test cases and supports create, edit, and delete operations through the API. |
+| **Excel Export** | Exports saved test cases into an Excel workbook. |
+| **Health Check** | Provides an API endpoint to check backend availability. |
+| **API Documentation** | Swagger UI is available in the ASP.NET Core Development environment. |
 
-## Architecture and folder structure
+## 🔄 Application workflow
 
-The solution is organized into separate .NET projects and a React frontend.
+```mermaid
+flowchart TD
+    A[QA Engineer] --> B[React Web Application]
+    B --> C[Upload PDF / DOCX / TXT]
+    C --> D[ASP.NET Core 8 Web API]
+    D --> E[Extract Requirement Text]
+    E --> F[Ollama - Gemma 3:1B]
+    F --> G[Structured JSON Response]
+    G --> H[Basic JSON Validation]
+    H --> I[Local JSON Test Case Storage]
+    I --> J[Test Case Library]
+    J --> K[Review / Edit / Delete]
+    J --> L[Excel Export]
+```
+
+### Workflow explained
+
+1. **Upload:** Select a requirement document from the React application.
+2. **Process:** The API checks the supported file extension and upload size.
+3. **Extract:** The backend extracts readable content from the uploaded document.
+4. **Generate:** The extracted text is sent to Gemma 3:1B through the local Ollama API.
+5. **Validate:** The backend checks the response format and required fields.
+6. **Store:** Accepted test cases are appended to a local JSON file.
+7. **Review:** The user reviews and manages the generated records in the Test Case Library.
+8. **Export:** Saved test cases can be downloaded as an Excel workbook.
+
+## 🧰 Technology stack
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| Frontend | React 19, JavaScript | User interface and dashboard |
+| Frontend tooling | Vite 8 | Development server and build tooling |
+| Backend | ASP.NET Core 8, C# | REST API and application endpoints |
+| AI runtime | Ollama | Runs the language model locally |
+| Language model | Gemma 3:1B | Drafts test cases from extracted text |
+| PDF processing | PdfPig | PDF text extraction |
+| DOCX processing | DocumentFormat.OpenXml | Word document text extraction |
+| Excel generation | ClosedXML | Excel workbook creation |
+| Storage | JSON and local file system | Local document and test-case storage |
+| API documentation | Swagger / Swashbuckle | API exploration in Development |
+| Container definition | Dockerfile | .NET 8 container build baseline |
+
+## 🏗️ System architecture
+
+The repository separates the frontend from the .NET backend. The backend solution contains API, Application, Core, and Infrastructure projects.
 
 ```text
 AI-QA-Agent/
+│
 ├── Backend/
 │   ├── AIQA.sln
 │   ├── Dockerfile
@@ -90,9 +127,11 @@ AI-QA-Agent/
 │   │   │   └── TestCaseController.cs
 │   │   ├── Program.cs
 │   │   └── AIQA.API.csproj
+│   │
 │   ├── AIQA.Application/
 │   ├── AIQA.Core/
 │   └── AIQA.Infrastructure/
+│
 ├── Frontend/
 │   ├── src/
 │   │   ├── App.jsx
@@ -101,34 +140,37 @@ AI-QA-Agent/
 │   │   └── main.jsx
 │   ├── package.json
 │   └── vite.config.js
-├── Documents/   # Local uploaded documents; excluded from Git
-├── Database/    # Local testcases.json; excluded from Git
-├── Reports/     # Local generated reports; excluded from Git
-├── Logs/        # Local logs; excluded from Git
-├── Temp/        # Local temporary files; excluded from Git
+│
+├── Documents/       # Local uploads (Git ignored)
+├── Database/        # Local testcases.json (Git ignored)
+├── Reports/         # Local reports (Git ignored)
+├── Logs/            # Local logs (Git ignored)
+├── Temp/            # Temporary files (Git ignored)
 └── .gitignore
 ```
 
 ### Backend project responsibilities
 
-- **AIQA.API:** ASP.NET Core host, HTTP endpoints, CORS configuration, and Swagger setup.
-- **AIQA.Application:** Application-layer project reference and a place for use cases/services as the solution evolves.
+- **AIQA.API:** Hosts the ASP.NET Core application, controllers, CORS configuration, and Swagger setup.
+- **AIQA.Application:** Application-layer project intended for use cases and services as the solution evolves.
 - **AIQA.Core:** Core/domain project.
-- **AIQA.Infrastructure:** External library dependencies and infrastructure-related project.
+- **AIQA.Infrastructure:** Infrastructure-related project and external library dependencies.
 
-The currently implemented HTTP controllers contain much of the document, JSON-file, and Excel handling logic. The project boundaries exist, but the code has not yet been fully refactored into a strict Clean Architecture implementation.
+> **Architecture note:** The project structure establishes separate layers, but the current controllers still contain much of the document processing, JSON storage, and Excel export logic. A complete Clean Architecture separation is not yet implemented.
 
-## Prerequisites
+## 📋 Prerequisites
 
-Install the following on a Windows development machine:
+Install the following tools on your Windows development machine:
 
-- .NET 8 SDK
-- Node.js and npm
-- Git
-- Ollama for local AI inference
-- Gemma 3:1B model downloaded through Ollama
+| Requirement | Purpose |
+|---|---|
+| .NET 8 SDK | Build and run the backend |
+| Node.js and npm | Install and run the frontend |
+| Git | Clone and manage the repository |
+| Ollama | Run the local AI model |
+| Gemma 3:1B | Local language model used for generation |
 
-Check the installations in PowerShell:
+Verify your installations using PowerShell:
 
 ```powershell
 dotnet --version
@@ -138,28 +180,32 @@ git --version
 ollama --version
 ```
 
-Download the local model:
+Download Gemma 3:1B:
 
 ```powershell
 ollama pull gemma3:1b
 ```
 
-Confirm that Ollama can run it:
+Verify that the model runs:
 
 ```powershell
 ollama run gemma3:1b
 ```
 
-Keep Ollama running while using AI generation. The backend calls the local Ollama HTTP API at `http://localhost:11434`.
+Keep Ollama available while using AI generation. The backend currently calls the local Ollama API at `http://localhost:11434`.
 
-## Run locally on Windows
+## 🚀 Getting started
 
-The current source code uses these local paths:
+The current implementation expects the repository at:
 
-- Upload directory: `D:\Development\AI-QA-Agent\Documents`
-- Test-case JSON file: `D:\Development\AI-QA-Agent\Database\testcases.json`
+`D:\Development\AI-QA-Agent`
 
-For the current implementation, clone or place the repository at `D:\Development\AI-QA-Agent`. If you use another path, update the path fields in the backend controllers before running the application.
+The backend also uses these absolute local paths:
+
+- Uploaded documents: `D:\Development\AI-QA-Agent\Documents`
+- Test-case data: `D:\Development\AI-QA-Agent\Database\testcases.json`
+
+If you choose another location, update the corresponding paths in the backend controllers before running the application.
 
 ### 1. Clone the repository
 
@@ -168,9 +214,9 @@ git clone https://github.com/anuragsrgp/AI-QA-Agent.git D:\Development\AI-QA-Age
 cd D:\Development\AI-QA-Agent
 ```
 
-### 2. Start the backend
+### 2. Restore, build, and run the backend
 
-Open PowerShell:
+Open a PowerShell terminal:
 
 ```powershell
 cd D:\Development\AI-QA-Agent\Backend
@@ -179,23 +225,15 @@ dotnet build AIQA.sln
 dotnet run --project .\AIQA.API\AIQA.API.csproj --urls "http://localhost:5000"
 ```
 
-The API should listen at `http://localhost:5000`.
+Backend address:
 
-Health check:
+- API base: [http://localhost:5000](http://localhost:5000)
+- Health check: [http://localhost:5000/health](http://localhost:5000/health)
+- Swagger UI: [http://localhost:5000/swagger](http://localhost:5000/swagger) — available in Development environment.
 
-```text
-http://localhost:5000/health
-```
+### 3. Install and run the frontend
 
-Swagger UI is enabled when the ASP.NET Core environment is Development. Open:
-
-```text
-http://localhost:5000/swagger
-```
-
-### 3. Start the frontend
-
-Open a second PowerShell window:
+Open a **second PowerShell window**:
 
 ```powershell
 cd D:\Development\AI-QA-Agent\Frontend
@@ -203,56 +241,56 @@ npm install
 npm run dev
 ```
 
-Vite normally serves the frontend at:
+Open the frontend:
 
-```text
-http://localhost:5173
-```
+[http://localhost:5173](http://localhost:5173)
 
-The default frontend API base URL is `http://localhost:5000/api`.
+The default API base URL is `http://localhost:5000/api`.
 
-### 4. Generate test cases
+### 4. Generate and review test cases
 
-1. Confirm Ollama is running and the `gemma3:1b` model is available.
-2. Open the React frontend.
-3. Navigate to **Generate Test Cases**.
-4. Select a PDF, DOCX, or TXT requirements document (maximum 10 MB).
+1. Ensure the backend is running.
+2. Ensure Ollama is running and Gemma 3:1B is available.
+3. Open the frontend and navigate to **Generate Test Cases**.
+4. Upload a PDF, DOCX, or TXT requirement document (maximum 10 MB).
 5. Start generation and wait for the API response.
-6. Review the generated records in **Test Case Library**.
-7. Edit or delete any incorrect cases before exporting.
+6. Open **Test Case Library** and review the generated records.
+7. Edit or delete incorrect records as required.
 8. Open **Reports & Export** to download the Excel workbook.
 
-## Configure the frontend API URL
+## ⚙️ Frontend configuration
 
-The frontend reads the API base URL from the Vite environment variable `VITE_API_URL`. If it is not set, it uses the local default `http://localhost:5000/api`.
+The frontend reads its API base URL from the Vite environment variable `VITE_API_URL`. If the variable is not set, it falls back to `http://localhost:5000/api`.
 
-For a different local API address, create `Frontend/.env.local`:
+To configure the local API URL, create `Frontend/.env.local`:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
-Restart the Vite development server after changing environment variables. Do not put private API keys or server secrets in frontend environment variables: Vite variables are included in the browser bundle.
+Restart the Vite development server after changing environment variables.
 
-The backend CORS policy always includes `http://localhost:5173` and can also read comma-separated origins from the `AllowedOrigins` configuration value.
+**Security:** Do not put private API keys, passwords, or server secrets in `VITE_*` variables. Vite exposes these values in the browser-side bundle.
 
-## API reference
+The backend CORS policy always includes `http://localhost:5173` and can additionally read comma-separated origins from the `AllowedOrigins` configuration value.
 
-Base URL for local development: `http://localhost:5000`
+## 🔌 API reference
 
-| Method | Endpoint | Purpose |
+Local base URL: `http://localhost:5000`
+
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/health` | Returns API health information. |
-| POST | `/api/Document/upload` | Uploads a PDF, DOCX, or TXT file (multipart form field: `file`). |
-| POST | `/api/Document/extract` | Extracts text from an uploaded file. Request body is the saved filename as a JSON string. |
-| POST | `/api/Document/generate-test-cases` | Generates test cases from an uploaded file. Request body is the saved filename as a JSON string. |
-| GET | `/api/TestCase` | Returns all saved test cases. |
-| POST | `/api/TestCase` | Adds a test-case JSON object. |
-| PUT | `/api/TestCase/{testCaseId}` | Replaces the matching test case. |
-| DELETE | `/api/TestCase/{testCaseId}` | Deletes the matching test case. |
-| GET | `/api/ExcelExport/test-cases` | Exports saved test cases as an Excel workbook. |
+| `GET` | `/health` | Returns API health information. |
+| `POST` | `/api/Document/upload` | Uploads a PDF, DOCX, or TXT file. Multipart form field: `file`. |
+| `POST` | `/api/Document/extract` | Extracts text from an uploaded file. Body: saved filename as a JSON string. |
+| `POST` | `/api/Document/generate-test-cases` | Generates test cases from an uploaded file. Body: saved filename as a JSON string. |
+| `GET` | `/api/TestCase` | Returns all saved test cases. |
+| `POST` | `/api/TestCase` | Adds a test-case JSON object. |
+| `PUT` | `/api/TestCase/{testCaseId}` | Updates a matching test case. |
+| `DELETE` | `/api/TestCase/{testCaseId}` | Deletes a matching test case. |
+| `GET` | `/api/ExcelExport/test-cases` | Exports saved test cases to an Excel workbook. |
 
-### Example: health response
+### Health response example
 
 ```json
 {
@@ -262,17 +300,17 @@ Base URL for local development: `http://localhost:5000`
 }
 ```
 
-### Example: upload using PowerShell
+### Upload a document using PowerShell
 
 ```powershell
 curl.exe -X POST "http://localhost:5000/api/Document/upload" -F "file=@D:\path\to\requirements.txt"
 ```
 
-The upload response includes a generated `savedFileName`. Use that exact filename as the JSON string body for the extract or generate endpoint.
+The upload response contains a generated `savedFileName`. Pass that exact filename as the JSON string body when calling the extract or generate endpoint.
 
-## Test-case data format
+## 🧪 Test-case data structure
 
-Generated and stored test cases use this JSON structure:
+The following example illustrates the expected test-case JSON structure:
 
 ```json
 {
@@ -291,108 +329,151 @@ Generated and stored test cases use this JSON structure:
 }
 ```
 
-This is an illustrative example of the expected shape, not a guarantee that the AI will produce this exact case for every input.
+This is an illustrative example of the expected structure. Actual generated content depends on the source document and model response.
 
-## Local storage and generated files
+## 🤖 AI generation approach
 
-The current implementation uses the local file system rather than a database:
+The current implementation uses the following process:
 
-- Uploaded documents are saved under the `Documents` directory with generated GUID filenames.
-- Test cases are stored in `Database\testcases.json`.
-- Excel export is generated when requested and returned as a file download.
-- `Documents/`, `Database/`, `Reports/`, `Logs/`, and `Temp/` are excluded from Git by the root `.gitignore`.
+- Model: Ollama `gemma3:1b`.
+- Input: Up to the first **20,000 characters** of extracted requirement text.
+- Prompting: Requests a structured JSON array with defined test-case fields.
+- Parsing: Checks whether the model response is valid JSON and an array.
+- Basic validation: Checks that each item contains key fields including `testCaseId`, `title`, and `testSteps`.
+- Persistence: Appends accepted records to the local JSON test-case file.
 
-The application does not currently provide user accounts, authentication, per-user data isolation, or a shared cloud database. Treat this as a single-machine local-development setup.
+### Current AI limitations
 
-## AI generation behaviour
+The current checks validate the **shape** of the response, not whether each test case is factually supported by the requirements. The model may:
 
-The backend currently:
+- Misinterpret ambiguous requirements.
+- Invent details that are not present in the source.
+- Miss negative, boundary, or exception scenarios.
+- Produce duplicate IDs or overlapping test cases.
+- Return incomplete or irrelevant cases.
 
-- Uses the Ollama model name `gemma3:1b`.
-- Sends at most the first 20,000 characters of extracted requirement text to the model.
-- Uses a low temperature and a JSON schema describing the required array and test-case fields.
-- Checks that the response parses as a JSON array and that each item contains at least `testCaseId`, `title`, and `testSteps`.
-- Appends accepted items to the existing JSON file.
+Always compare generated test cases with the original requirement document and review them before using them in a QA process.
 
-These checks validate the response structure, not the factual correctness of each test case. The model may still invent details, omit edge cases, repeat IDs, or misunderstand requirements. Always compare generated cases with the source requirements and review them manually.
+## 📁 Storage and file handling
 
-## Troubleshooting
+The current application uses local file-system storage; it does not require a database.
 
-### Frontend says the backend is disconnected
+| Data | Current location / behaviour |
+|---|---|
+| Uploaded documents | Saved under `Documents` using generated GUID filenames. |
+| Test cases | Stored in `Database\testcases.json`. |
+| Excel workbook | Generated and returned as a download when requested. |
+| Git exclusions | `Documents/`, `Database/`, `Reports/`, `Logs/`, and `Temp/` are excluded by the root `.gitignore`. |
 
-- Confirm the API is running at `http://localhost:5000`.
+There are currently no user accounts, authentication, per-user data isolation, or shared cloud storage. This storage approach is intended for local development on a single machine.
+
+## 🛠️ Troubleshooting
+
+<details>
+<summary><strong>Frontend reports that the backend is disconnected</strong></summary>
+
+- Confirm that the backend is running at `http://localhost:5000`.
 - Open `http://localhost:5000/health`.
-- Check that `VITE_API_URL` is set correctly, if you created an environment file.
+- Check the value of `VITE_API_URL`, if configured.
 - Restart Vite after changing environment variables.
+</details>
 
-### AI generation cannot connect to Ollama
+<details>
+<summary><strong>AI generation cannot connect to Ollama</strong></summary>
 
 - Start Ollama.
-- Confirm the model is installed: `ollama list`.
-- Run `ollama run gemma3:1b` once to verify the model works.
-- Confirm Ollama is listening at `http://localhost:11434`.
-- The backend currently uses this local address directly; it is not configurable through the documented frontend setting.
+- Run `ollama list` and confirm that `gemma3:1b` is installed.
+- Run `ollama run gemma3:1b` to verify the model.
+- Confirm that Ollama is listening at `http://localhost:11434`.
+- The backend currently uses this local endpoint directly.
+</details>
 
-### Document upload is rejected
+<details>
+<summary><strong>Document upload is rejected</strong></summary>
 
-- Use only PDF, DOCX, or TXT.
-- Keep the file at or below 10 MB.
-- Ensure the backend process has permission to write to the configured Documents directory.
+- Use PDF, DOCX, or TXT.
+- Keep the document at or below 10 MB.
+- Confirm that the backend process can write to the configured Documents directory.
+</details>
 
-### Test cases or Excel export are empty
+<details>
+<summary><strong>Test-case library or Excel export is empty</strong></summary>
 
 - Generate or add at least one test case.
-- Confirm `Database\testcases.json` exists and contains valid JSON.
+- Check that `Database\testcases.json` exists and contains valid JSON.
 - Excel export returns an error when there are no saved cases.
+</details>
 
-### Backend cannot find local folders
+<details>
+<summary><strong>Backend cannot locate local folders</strong></summary>
 
-The current controllers use absolute Windows paths under `D:\Development\AI-QA-Agent`. Place the project at that location or update the path configuration in the controllers.
+The current controllers use absolute Windows paths under `D:\Development\AI-QA-Agent`. Place the repository at that location or update the paths in the controllers.
+</details>
 
-## Security and privacy notes
+## 🔐 Security and privacy
 
-- Do not commit real requirement documents, resumes, generated private test data, credentials, API keys, or personal information.
-- Keep private values in backend environment variables or an appropriate secret manager; never expose secrets through `VITE_*` variables.
-- The current API has no authentication or authorization. Do not expose it directly to the public internet with private documents or sensitive data.
-- Uploaded documents are saved locally and are not automatically deleted by the current implementation.
-- The local JSON file has no multi-user isolation or concurrency protection.
-- Review all AI-generated test cases before using them in a real QA process.
+Before using this project with real or sensitive documents, consider the following:
 
-## Deployment status and limitations
+- Do not commit resumes, private requirement documents, credentials, API keys, or personal information.
+- Keep server secrets in backend environment variables or a suitable secret manager.
+- Never expose private secrets through frontend `VITE_*` variables.
+- The current API does not implement authentication or authorization.
+- Uploaded documents are stored locally and are not automatically deleted by the current implementation.
+- Local JSON storage does not provide multi-user isolation or concurrency protection.
+- Review all AI-generated test cases before relying on them.
 
-A Dockerfile is included for building and publishing the .NET 8 API. However, **the current application is not yet ready for a public deployment**:
+**Do not expose the current development API directly to the public internet with sensitive documents or data.**
 
-1. The controllers write to hard-coded Windows directories that do not exist in a typical Linux container.
-2. AI generation calls `localhost:11434`; inside a hosted container this would refer to that container, not your local Ollama instance.
-3. The JSON file storage is local to the running instance and is not designed for multiple public visitors.
-4. The API does not currently implement authentication, rate limiting, per-user isolation, or automatic upload cleanup.
-5. A public AI provider integration and server-side secret configuration have not yet been implemented.
+## ☁️ Deployment status & limitations
 
-For a safe public version, first introduce configurable storage paths, isolated temporary uploads, cleanup, request limits, rate limiting, and a hosted AI provider integration. Keep local Ollama as a separate local-development option. Free hosting and AI tiers also have usage limits and availability constraints.
+A Dockerfile is included as a .NET 8 container build baseline. However, the current application is **not yet ready for public production deployment**.
 
-## Roadmap
+| Current limitation | Why it matters |
+|---|---|
+| Hard-coded Windows paths | These paths are not suitable for a typical Linux hosting container. |
+| Local Ollama endpoint | In a hosted container, `localhost:11434` refers to that container, not the developer's computer. |
+| Local JSON storage | It is not designed for concurrent public visitors or isolated user data. |
+| No authentication or rate limiting | Public endpoints could be misused or overloaded. |
+| No automatic upload cleanup | Uploaded documents can remain on disk. |
+| No hosted AI provider integration | Public hosting cannot use the developer's local Ollama instance as-is. |
 
-Planned improvements (not represented as completed features):
+### Work required before public hosting
 
-- Replace hard-coded file paths with configuration and environment-based settings.
-- Add a provider abstraction for local Ollama and hosted AI services.
-- Improve requirement grounding, traceability, and validation of generated test cases.
-- Add unique ID generation and duplicate detection.
-- Add upload cleanup, file-content validation, and stronger error handling.
-- Add automated backend and frontend tests.
-- Improve concurrency-safe storage and, if needed, a suitable persistent database.
-- Add secure public deployment controls: rate limiting, isolation, quotas, and monitoring.
-- Improve UI accessibility, filtering, sorting, and test-case detail views.
+A safer public version needs configurable storage, isolated temporary processing, upload validation and cleanup, request limits, rate limiting, monitoring, and a hosted AI provider integration with server-side secret handling.
 
-## Contributing
+The intended direction is to keep **local Ollama** available for local development while adding a separate hosted AI option for a public deployment. Free hosting and AI services have quotas, resource limits, and availability constraints; unlimited free usage should not be assumed.
 
-Contributions and suggestions are welcome.
+## 🗺️ Planned improvements
+
+The following items are planned and should not be considered completed features:
+
+- [ ] Replace hard-coded file paths with configuration-based storage.
+- [ ] Introduce an AI provider abstraction for local Ollama and hosted AI services.
+- [ ] Improve requirement grounding and traceability between source text and generated cases.
+- [ ] Strengthen semantic validation and duplicate detection.
+- [ ] Improve test-case ID generation.
+- [ ] Add upload cleanup, content validation, and stronger error handling.
+- [ ] Add automated backend and frontend tests.
+- [ ] Improve concurrency-safe storage.
+- [ ] Add public deployment safeguards: rate limiting, isolation, quotas, and monitoring.
+- [ ] Improve accessibility, filtering, sorting, and test-case detail views.
+
+## 🤝 Contributing
+
+Suggestions, bug reports, and contributions are welcome.
 
 1. Fork the repository.
-2. Create a feature branch.
-3. Make focused changes and test them locally.
-4. Open a pull request with a clear description of the change.
+2. Create a focused feature branch.
+3. Make your changes and test them locally.
+4. Open a pull request with a clear summary and relevant details.
 
-## License
+## 📄 License
 
-No license file is currently included in this repository. Unless a license is added, the repository's source code should not be assumed to be available for unrestricted reuse or redistribution.
+No license file is currently included in this repository. Until a license is added, do not assume the source code is available for unrestricted reuse, modification, or redistribution.
+
+---
+
+<p align="center">
+  <strong>AI QA Testing Agent</strong><br/>
+  <sub>Exploring practical AI assistance for software quality assurance.</sub>
+</p>
