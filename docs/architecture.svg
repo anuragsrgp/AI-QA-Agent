@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+  <title id="title">AI QA Testing Agent architecture</title>
+  <desc id="desc">A professional overview showing the React frontend, ASP.NET Core API, document extraction, Ollama Gemma 3:1B, JSON test case storage, test case library and Excel export.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#101827"/><stop offset="1" stop-color="#172b45"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#818cf8"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#020617" flood-opacity=".28"/></filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7dd3fc"/></marker>
+    <style>
+      .h{font:700 46px 'Segoe UI',Arial,sans-serif;fill:#f8fafc}.sub{font:400 21px 'Segoe UI',Arial,sans-serif;fill:#b8c7d9}
+      .card{fill:#1e293b;stroke:#40536c;stroke-width:2}.label{font:700 24px 'Segoe UI',Arial,sans-serif;fill:#f8fafc;text-anchor:middle}
+      .small{font:400 18px 'Segoe UI',Arial,sans-serif;fill:#cbd5e1;text-anchor:middle}
+      .tag{font:700 15px 'Segoe UI',Arial,sans-serif;fill:#bae6fd;letter-spacing:2px}
+      .line{fill:none;stroke:#7dd3fc;stroke-width:4;marker-end:url(#arrow)}
+      .step{font:600 17px 'Segoe UI',Arial,sans-serif;fill:#e2e8f0}
+    </style>
+  </defs>
+  <rect width="1600" height="900" rx="28" fill="url(#bg)"/>
+  <circle cx="1390" cy="120" r="230" fill="#2563eb" opacity=".08"/><circle cx="180" cy="780" r="260" fill="#06b6d4" opacity=".06"/>
+  <text x="100" y="100" class="tag">PROJECT ARCHITECTURE</text>
+  <text x="100" y="160" class="h">AI QA Testing Agent</text>
+  <text x="100" y="202" class="sub">From requirement documents to structured, reviewable test cases</text>
+  <rect x="100" y="250" width="1400" height="2" fill="url(#accent)" opacity=".8"/>
+  <!-- Main flow cards -->
+  <g filter="url(#shadow)">
+    <rect class="card" x="90" y="330" width="270" height="170" rx="22"/>
+    <rect x="90" y="330" width="270" height="9" rx="5" fill="#38bdf8"/>
+    <rect class="card" x="450" y="330" width="270" height="170" rx="22"/>
+    <rect x="450" y="330" width="270" height="9" rx="5" fill="#818cf8"/>
+    <rect class="card" x="810" y="330" width="270" height="170" rx="22"/>
+    <rect x="810" y="330" width="270" height="9" rx="5" fill="#34d399"/>
+    <rect class="card" x="1170" y="330" width="340" height="170" rx="22"/>
+    <rect x="1170" y="330" width="340" height="9" rx="5" fill="#fbbf24"/>
+  </g>
+  <text x="225" y="390" class="tag" text-anchor="middle">01 · FRONTEND</text>
+  <text x="225" y="430" class="label">React Dashboard</text>
+  <text x="225" y="466" class="small">Upload · Review · Manage</text>
+  <text x="585" y="390" class="tag" text-anchor="middle">02 · BACKEND</text>
+  <text x="585" y="430" class="label">ASP.NET Core 8</text>
+  <text x="585" y="466" class="small">REST API · Document processing</text>
+  <text x="945" y="390" class="tag" text-anchor="middle">03 · LOCAL AI</text>
+  <text x="945" y="430" class="label">Ollama + Gemma 3:1B</text>
+  <text x="945" y="466" class="small">Requirement-based generation</text>
+  <text x="1340" y="390" class="tag" text-anchor="middle">04 · OUTPUT</text>
+  <text x="1340" y="430" class="label">Test Case Library</text>
+  <text x="1340" y="466" class="small">JSON storage · Excel export</text>
+  <path class="line" d="M360 415H438"/><path class="line" d="M720 415H798"/><path class="line" d="M1080 415H1158"/>
+  <!-- Input / processing detail -->
+  <g filter="url(#shadow)">
+    <rect x="170" y="610" width="340" height="125" rx="18" fill="#172b40" stroke="#3b82f6" stroke-width="2"/>
+    <rect x="630" y="610" width="340" height="125" rx="18" fill="#172b40" stroke="#0ea5e9" stroke-width="2"/>
+    <rect x="1090" y="610" width="340" height="125" rx="18" fill="#172b40" stroke="#10b981" stroke-width="2"/>
+  </g>
+  <text x="340" y="654" class="label" style="font-size:21px">Supported Documents</text>
+  <text x="340" y="690" class="small">PDF · DOCX · TXT (up to 10 MB)</text>
+  <text x="800" y="654" class="label" style="font-size:21px">Extract &amp; Validate</text>
+  <text x="800" y="690" class="small">Text extraction · JSON structure check</text>
+  <text x="1260" y="654" class="label" style="font-size:21px">QA Deliverables</text>
+  <text x="1260" y="690" class="small">Reviewable cases · XLSX workbook</text>
+  <path d="M225 500V565H340V598" class="line"/>
+  <path d="M585 500V565H800V598" class="line"/>
+  <path d="M945 500V565H800" fill="none" stroke="#7dd3fc" stroke-width="3" opacity=".55"/>
+  <path d="M1340 500V598" class="line"/>
+  <text x="100" y="820" class="sub" style="font-size:17px">Local-development architecture · React + .NET 8 + Ollama · AI output requires QA review</text>
+  <text x="1500" y="820" class="sub" text-anchor="end" style="font-size:15px">AI QA TESTING AGENT</text>
+</svg>
