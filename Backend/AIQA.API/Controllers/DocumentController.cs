@@ -190,61 +190,50 @@ public class DocumentController : ControllerBase
             {{requirements}}
             """;
 
-            var request = new
+            var apiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY");
+            if (string.IsNullOrWhiteSpace(apiKey))
             {
-                model = "gemma3:1b",
-                prompt = prompt,
-                stream = false,
-                // Enforce a JSON ARRAY with the exact test-case structure.
-                // Ollama's plain format="json" mode produces a JSON object,
-                // which conflicts with the array validation below.
-                format = new
+                return StatusCode(503, new
                 {
-                    type = "array",
-                    items = new
+                    success = false,
+                    message = "Gemini API key is not configured. Add GEMINI_API_KEY in the backend environment variables."
+                });
+            }
+
+            var model = Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-2.5-flash";
+            using var requestMessage = new HttpRequestMessage(
+                HttpMethod.Post,
+                $"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            );
+            requestMessage.Headers.Add("x-goog-api-key", apiKey);
+            requestMessage.Content = JsonContent.Create(new
+            {
+                contents = new[]
+                {
+                    new
                     {
-                        type = "object",
-                        properties = new
-                        {
-                            testCaseId = new { type = "string" },
-                            title = new { type = "string" },
-                            description = new { type = "string" },
-                            preconditions = new { type = "string" },
-                            testSteps = new
-                            {
-                                type = "array",
-                                items = new { type = "string" }
-                            },
-                            expectedResult = new { type = "string" },
-                            testType = new { type = "string" },
-                            priority = new { type = "string" }
-                        },
-                        required = new[]
-                        {
-                            "testCaseId", "title", "description", "preconditions",
-                            "testSteps", "expectedResult", "testType", "priority"
-                        },
-                        additionalProperties = false
+                        role = "user",
+                        parts = new[] { new { text = prompt } }
                     }
                 },
-                options = new
+                generationConfig = new
                 {
+                    responseMimeType = "application/json",
                     temperature = 0.1,
-                    num_predict = 2000
+                    maxOutputTokens = 8192
                 }
-            };
+            });
 
-            using var response = await httpClient.PostAsJsonAsync(
-                "http://localhost:11434/api/generate",
-                request
-            );
+            using var response = await httpClient.SendAsync(requestMessage);
 
             if (!response.IsSuccessStatusCode)
             {
+                string errorBody = await response.Content.ReadAsStringAsync();
+                Console.WriteLine($"Gemini API error ({(int)response.StatusCode}): {errorBody}");
                 return StatusCode(502, new
                 {
                     success = false,
-                    message = "AI model request failed."
+                    message = "Gemini API request failed. Check the API key, model access, and quota."
                 });
             }
 
@@ -254,7 +243,11 @@ public class DocumentController : ControllerBase
             using var result = JsonDocument.Parse(responseContent);
 
             string generatedText =
-                result.RootElement.GetProperty("response")
+                result.RootElement
+                    .GetProperty("candidates")[0]
+                    .GetProperty("content")
+                    .GetProperty("parts")[0]
+                    .GetProperty("text")
                     .GetString() ?? "";
 
             generatedText = generatedText.Trim();
@@ -350,7 +343,7 @@ public class DocumentController : ControllerBase
             return Ok(new
             {
                 success = true,
-                model = "gemma3:1b",
+                model = Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-2.5-flash",
                 fileName = safeFileName,
                 totalGenerated = generatedCount,
                 totalSaved = allTestCases.Count,
