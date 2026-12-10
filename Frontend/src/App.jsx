@@ -321,8 +321,8 @@ function App() {
 
           <div className="dashboard-card">
             <span className="card-label">AI Model</span>
-            <strong className="model-name">Gemma 3:1B</strong>
-            <span className="card-description">Local Ollama model</span>
+            <strong className="model-name">Gemini 2.5 Flash</strong>
+            <span className="card-description">Google AI Studio Gemini API</span>
           </div>
         </div>
 
@@ -409,7 +409,7 @@ function App() {
           )}
 
           <div className="generation-note">
-            <strong>AI Model:</strong> Gemma 3:1B
+            <strong>AI Model:</strong> Gemini 2.5 Flash
             <p>
               The current backend generates test cases based on the uploaded
               document requirements.
@@ -638,7 +638,7 @@ function App() {
 
         <div className="sidebar-footer">
           <span className="status-dot" />
-          Local AI Environment
+          Cloud AI Environment
         </div>
       </aside>
 
