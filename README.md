@@ -13,6 +13,10 @@
   <img src="https://img.shields.io/badge/Status-Development-orange" alt="Development status" />
 </p>
 
+<p align="center">
+  <img src="docs/architecture.svg" alt="AI QA Testing Agent system architecture" width="100%" />
+</p>
+
 ---
 
 > **Project status — Local development**
