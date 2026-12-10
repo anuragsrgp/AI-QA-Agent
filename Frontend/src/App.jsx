@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import "./App.css";
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 function App() {
   const [activePage, setActivePage] = useState("Dashboard");
@@ -17,10 +17,10 @@ function App() {
   const fileInputRef = useRef(null);
 
   const menu = [
-    { name: "Dashboard", icon: "▦" },
-    { name: "Generate Test Cases", icon: "✦" },
-    { name: "Test Case Library", icon: "▤" },
-    { name: "Reports & Export", icon: "⇩" }
+    { name: "Dashboard", icon: "â–¦" },
+    { name: "Generate Test Cases", icon: "âœ¦" },
+    { name: "Test Case Library", icon: "â–¤" },
+    { name: "Reports & Export", icon: "â‡©" }
   ];
 
   useEffect(() => {
@@ -375,7 +375,7 @@ function App() {
             className="upload-area"
             onClick={() => fileInputRef.current?.click()}
           >
-            <div className="upload-icon">↑</div>
+            <div className="upload-icon">â†‘</div>
             <strong>
               {selectedFile ? selectedFile.name : "Choose a requirements document"}
             </strong>
@@ -482,7 +482,7 @@ function App() {
               }
             />
 
-            <label>Test Steps — one step per line</label>
+            <label>Test Steps â€” one step per line</label>
             <textarea
               rows="5"
               value={editingCase.testSteps}
@@ -542,8 +542,8 @@ function App() {
                     <tr key={item.testCaseId || index}>
                       <td>{item.testCaseId || `TC-${index + 1}`}</td>
                       <td>{item.title || "Untitled test case"}</td>
-                      <td>{item.testType || "—"}</td>
-                      <td>{item.priority || "—"}</td>
+                      <td>{item.testType || "â€”"}</td>
+                      <td>{item.priority || "â€”"}</td>
                       <td>
                         <div className="table-actions">
                           <button

@@ -12,3 +12,6 @@ Logs/
 Temp/
 *.db
 *.sqlite
+
+# Exclude nested duplicate repository
+AI-QA-Agent/
