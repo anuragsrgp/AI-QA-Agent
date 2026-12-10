@@ -5,12 +5,12 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-var allowedOrigins = builder.Configuration["AllowedOrigins"]?
+var allowedOrigins = builder.Configuration["FRONTEND_ORIGIN"]?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    ?? builder.Configuration["AllowedOrigins"]?
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
     ?? Array.Empty<string>();
 
 var corsOrigins = allowedOrigins
-    .Append("http://localhost:5173")
     .Distinct(StringComparer.OrdinalIgnoreCase)
     .ToArray();
 
