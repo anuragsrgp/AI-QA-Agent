@@ -69,6 +69,24 @@ Preparing test cases manually from requirement documents can be repetitive and t
 | **Health Check** | Provides an API endpoint to check backend availability. |
 | **API Documentation** | Swagger UI is available in the ASP.NET Core Development environment. |
 
+## 🖥️ Application UI previews
+
+The following interface previews illustrate the main screens available in the current React application.
+
+### 1. Dashboard
+![AI QA Agent dashboard](docs/screenshots/dashboard.svg)
+
+### 2. Requirement document upload
+![Requirement document upload screen](docs/screenshots/document-upload.svg)
+
+### 3. Test case library
+![Test case library screen](docs/screenshots/test-case-library.svg)
+
+### 4. Reports and Excel export
+![Reports and Excel export screen](docs/screenshots/excel-export.svg)
+
+> **Note:** These are illustrative UI previews created for project documentation. The test-case values shown are sample content; the live application displays data returned by the backend.
+
 ## 🔄 Application workflow
 
 ```mermaid
