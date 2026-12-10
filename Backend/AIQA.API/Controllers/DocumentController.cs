@@ -12,10 +12,10 @@ namespace AIQA.API.Controllers;
 public class DocumentController : ControllerBase
 {
     private readonly string uploadPath =
-        @"D:\Development\AI-QA-Agent\Documents";
+        Path.Combine(Environment.GetEnvironmentVariable("AIQA_DATA_DIR") ?? Path.Combine(Path.GetTempPath(), "aiqa"), "Documents");
 
     private readonly string databasePath =
-        @"D:\Development\AI-QA-Agent\Database\testcases.json";
+        Path.Combine(Environment.GetEnvironmentVariable("AIQA_DATA_DIR") ?? Path.Combine(Path.GetTempPath(), "aiqa"), "testcases.json");
 
     private readonly HttpClient httpClient = new();
 
